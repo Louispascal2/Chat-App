@@ -5,6 +5,8 @@ import authRoutes from "./route/auth_routes.js"
 import cookieParser from "cookie-parser"
 import messageRoutes from "./route/message_route.js"
 import cors from "cors"
+import {createServer} from "http"
+import {Server} from "socket.io"
 
 dotenv.config();
 
@@ -25,6 +27,9 @@ const allowedOrigins = [
     "http://localhost:5173"
 ]
 
+
+
+
 app.use(cors({
     origin: function(origin, callback){
         if (!origin || allowedOrigins.includes(origin)) {
@@ -41,13 +46,21 @@ app.use(cors({
 app.use("/api/auth", authRoutes)
 app.use("/api/message", messageRoutes)
 
-
+// Create HTTP server and attach Socket.IO
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+   cors: {
+     origin: allowedOrigins,
+    credentials: true
+   }
+});
 
 const port = process.env.PORT || 4000;
 
-app.listen(port,()=>{
+
+httpServer.listen(port,()=>{
     console.log(`server running on http://localhost:${port}`)
 })
 
 
-export default app;
+export {app, io};
